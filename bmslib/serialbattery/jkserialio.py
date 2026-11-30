@@ -270,7 +270,7 @@ loggin
             line = exception_traceback.tb_lineno
             logger_err.error(f"Exception occurred: {repr(exception_object)} of type {exception_type} in {file} line #{line}")
 
-    async def read_trame_55_aa(self, ser: serial.Serial, callback, length_fixed: int = 308, timeout=0.5):
+    async def read_trame_55_aa(self, ser: serial.Serial, callback, length_fixed: int = 308, timeout= 1):
         """
         Read and process data frames of a specific format from a serial device asynchronously.
 
@@ -297,7 +297,7 @@ loggin
         while not self.shutdown:
             t_current = time.time_ns() - t_now
             if t_current > ns_timeout:
-                logger_err.error(f"Timeout to read trame {t_current}")
+                logger_err.error(f"Timeout to read trame aa {timeout}")
                 return False
                 
             if ser.in_waiting >= 4 :
@@ -374,7 +374,7 @@ loggin
                 await asyncio.sleep(0.01)
         return False
 
-    async def read_cmd_answer(self, ser: serial.Serial, cmd_answer: bytes, timeout=0.5):
+    async def read_cmd_answer(self, ser: serial.Serial, cmd_answer: bytes, timeout=1):
         """
         Asynchronously reads and checks if the incoming data matches the expected command answer within a specified timeout.
 
@@ -396,7 +396,7 @@ loggin
         while not self.shutdown:
             t_current = time.time_ns() - t_now
             if t_current > ns_timeout:
-                logger_err.error(f"Timeout to read trame {t_current}")
+                logger_err.error(f"Timeout to read trame cmd {timeout}")
                 return False
     
             if ser.in_waiting >= len(cmd_answer) :
@@ -563,10 +563,10 @@ loggin
             cmd_answer_modbus_msg = bytearray(cmd_answer)
             cmd_answer_modbus_msg += crc16_modbus2(cmd_answer_modbus_msg)
             logger.debug(f"Receive cmd_answer {address}/{to_hex_str(cmd_answer_modbus_msg)}")
-            if not await self.read_cmd_answer(ser, bytes(cmd_answer_modbus_msg)):
+            if not await self.read_cmd_answer(ser, bytes(cmd_answer_modbus_msg), 1):
                 logger_err.error(f"cmd_answer {address} not received")
                 return counter
-        elif await self.read_trame_55_aa(ser, callback, length_fixed, 0.5):
+        elif await self.read_trame_55_aa(ser, callback, length_fixed, 1):
             counter = 0
         await asyncio.sleep(0.1)
         return counter
@@ -602,7 +602,7 @@ loggin
             counter = 0
             while not self.shutdown:
                 counter += 1
-                if await self.read_trame_55_aa(ser, callback, length_fixed, 5):
+                if await self.read_trame_55_aa(ser, callback, length_fixed, 10):
                     counter = 0
                 if counter>800:
                     callback(self.cmd_line)
