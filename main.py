@@ -15,7 +15,7 @@ from paho.mqtt.enums import CallbackAPIVersion
 import mqtt_util
 from bmslib.bms import MIN_VALUE_EXPIRY, SettingsData
 from bmslib.sampling import BmsSampler
-from bmslib.serialbattery.jkserialio import JKSerialIO, s_decode_O1, decode_info, JKSerialIOBmsSetSwitch, \
+from bmslib.serialbattery.jkserialio import JKSerialIO, s_decode_n01, decode_info, JKSerialIOBmsSetSwitch, \
     s_decode_sample
 from bmslib.store import get_user_config
 from bmslib.util import get_logger, exit_process, get_logger_err, get_logger_child, set_log_levels
@@ -179,7 +179,7 @@ async def mon_callback(data, crc=None):
     elif len(data) >= 300 and data[4] == 1:
         logger_callback.debug(be)
         logger_callback.debug(bytes_to_printable(data))
-        setting:SettingsData = s_decode_O1(data)
+        setting:SettingsData = s_decode_n01(data)
         if setting:
             logger_callback.info(setting)
             bms_sampler = bms_list_by_ad.get(setting.address)

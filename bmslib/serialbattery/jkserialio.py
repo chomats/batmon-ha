@@ -211,7 +211,6 @@ loggin
         for cmd_byte in cmd_bytes:
             hex_byte = ("{0:02x}".format(cmd_byte))
             ser.write(bytearray.fromhex(hex_byte))
-        return        
 
     def set_shutdown(self, b):
         self.shutdown = b
@@ -442,14 +441,14 @@ loggin
             period_status = PeriodicBoolSignal(period=5)
 
             while not self.shutdown:
-                logger.info(f" period_status")
+                logger.info(" period_status")
 
                 if period_status.counter % 720 == 0 :
-                    logger.info(f" period_about")
+                    logger.info(" period_about")
                     counter = await self.send_cmd_and_read_all_slave(callback, self.command_about, counter, length_fixed, ser)
                 
                 if self.need_setting or period_status.counter % 6 == 0:
-                    logger.info(f" period_setting")
+                    logger.info(" period_setting")
                     self.need_setting = False
                     counter = await self.send_cmd_and_read_all_slave(callback, self.command_settings, counter, length_fixed, ser)
                
@@ -639,8 +638,8 @@ loggin
         """
         if len(self.cmd_line) == 11:
             crc = crc16_modbus2(self.cmd_line[:-2])
-            crcGood = self.cmd_line[-2] == crc[0] and self.cmd_line[-1] == crc[1]
-            await callback(self.cmd_line, crcGood)
+            crc_good = self.cmd_line[-2] == crc[0] and self.cmd_line[-1] == crc[1]
+            await callback(self.cmd_line, crc_good)
             self.cmd_line = bytearray()
     
     def send_cmd_in_queue(self, cmd:bytes, address):
@@ -927,7 +926,6 @@ def s_decode_sample(is_new_11fw_32s, logger,
     #         0x00BC  188 UINT32  4   R   Run time                                            Runtime             S
     #         0x00C0  192 UINT8   2   R   Charge status                                       Charge                  1: open; 0: close
     #                     UINT8       R   Discharge status                                    Discharge               1: open; 0: close
-    uptime=float(u32(162 + offset)),  # seconds 188
     
     
     return BmsSample(
@@ -1118,7 +1116,7 @@ def s_decode_sample(is_new_11fw_32s, logger,
 #                                 RW  Charging floating mode                              ChargingFloatMode       1: open; 0: close BIT9
 #         0x0118  280 UINT8   2   RW  Intelligent sleep time                              TIMSmartSleep       H
 #                     UINT8       R   Data field enable control 0                         
-def s_decode_O1(status_data: bytearray) -> SettingsData:
+def s_decode_n01(status_data: bytearray) -> SettingsData:
     """
     Decodes the status data received from a device into a ``SettingsData`` object. The function extracts various 
     settings and operational parameters from the provided binary data. Each of the extracted parameters 

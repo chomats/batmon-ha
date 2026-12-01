@@ -37,8 +37,8 @@ class DeviceInfo:
 
 
 class PowerMonitorSample:
-    # Todo this is a draft
     def __init__(self, voltage, current, power=math.nan, total_energy=math.nan):
+        # TODO document why this method is empty
         pass
 
 
@@ -293,8 +293,6 @@ class BmsSample:
             soc = round(charge / capacity * 100, 2)
         elif math.isnan(capacity) and soc > .2:
             capacity = round(charge / soc * 100)
-
-        # assert math.isfinite(soc)
 
         self.charge: float = charge
         self.capacity: float = capacity
